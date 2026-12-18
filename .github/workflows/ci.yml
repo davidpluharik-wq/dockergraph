@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: CLI smoke test
+        run: |
+          dockergraph --version
+          dockergraph inventory examples/clean/Dockerfile > /dev/null
+          dockergraph --json inventory examples/clean/Dockerfile > /dev/null
+          dockergraph inventory --json examples/clean/Dockerfile > /dev/null
+          dockergraph check examples/clean/Dockerfile > /dev/null
+          dockergraph --json check examples/clean/Dockerfile > /dev/null
+          dockergraph graph examples/clean/Dockerfile > /dev/null
+          dockergraph --json graph examples/clean/Dockerfile > /dev/null
+          dockergraph stats examples/clean/Dockerfile > /dev/null
+          dockergraph --json stats examples/issues/Dockerfile > /dev/null
+          if dockergraph check examples/issues/Dockerfile > /dev/null 2>&1; then
+            echo "expected examples/issues/Dockerfile check to report findings and exit 1" >&2
+            exit 1
+          else
+            test $? -eq 1
+          fi
+          if dockergraph --json check examples/issues/Dockerfile > /dev/null 2>&1; then
+            echo "expected JSON check on examples/issues/Dockerfile to exit 1" >&2
+            exit 1
+          else
+            test $? -eq 1
+          fi
+          if dockergraph check examples/broken/Dockerfile > /dev/null 2>&1; then
+            echo "expected examples/broken/Dockerfile check to report errors and exit 1" >&2
+            exit 1
+          else
+            test $? -eq 1
+          fi
+          if dockergraph --json check examples/broken/Dockerfile > /dev/null 2>&1; then
+            echo "expected JSON check on examples/broken/Dockerfile to exit 1" >&2
+            exit 1
+          else
+            test $? -eq 1
+          fi
+          if dockergraph graph examples/broken/Dockerfile > /dev/null 2>&1; then
+            echo "expected graph on examples/broken/Dockerfile to exit 2" >&2
+            exit 1
+          else
+            test $? -eq 2
+          fi
+          if dockergraph check examples/missing/Dockerfile > /dev/null 2>&1; then
+            echo "expected missing Dockerfile to exit 2" >&2
+            exit 1
+          else
+            test $? -eq 2
+          fi
+          if dockergraph > /dev/null 2>&1; then
+            echo "expected missing command to exit 2" >&2
+            exit 1
+          else
+            test $? -eq 2
+          fi
+
+  docs:
+    name: readme and demo drift
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: python -m pip install -e .
+      - name: Examples are reproducible
+        run: python tools/make_demo.py --check
+      - name: Check console output
+        run: python scripts/check_readme.py
+
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install ruff
+        run: python -m pip install "ruff==0.17.7"
+      - name: Check
+        run: |
+          ruff check .
+          ruff format --check .

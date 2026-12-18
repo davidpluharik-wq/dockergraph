@@ -1,0 +1,2 @@
+# The example app uses only the Python standard library.
+# This file exists so the COPY-before-install pattern can be analyzed.

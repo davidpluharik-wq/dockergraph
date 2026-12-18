@@ -1,0 +1,6 @@
+# keep caches and local secrets out of the build context
+__pycache__/
+*.pyc
+.git/
+.venv/
+.env

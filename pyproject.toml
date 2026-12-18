@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dockergraph"
+version = "0.1.0"
+description = "Offline Dockerfile stage-graph analyzer: unused build stages, cache-busting order, secrets in ARG/ENV and build-context bloat."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "David Pluhařík" }]
+keywords = ["docker", "dockerfile", "container", "linter", "static-analysis", "buildkit", "security", "cli"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: System Administrators",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Build Tools",
+  "Topic :: System :: Systems Administration",
+  "Topic :: Utilities",
+  "Typing :: Typed",
+]
+
+[project.scripts]
+dockergraph = "dockergraph.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/davidpluharik-wq/dockergraph"
+Changelog = "https://github.com/davidpluharik-wq/dockergraph/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+packages = ["dockergraph"]
+
+[tool.setuptools.package-data]
+dockergraph = ["py.typed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["dockergraph"]

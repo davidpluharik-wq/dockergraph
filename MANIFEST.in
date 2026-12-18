@@ -1,0 +1,19 @@
+include LICENSE
+include README.md
+include CHANGELOG.md
+include dockergraph/py.typed
+include examples/clean/Dockerfile
+include examples/clean/.dockerignore
+include examples/clean/requirements.txt
+include examples/clean/app.py
+include examples/issues/Dockerfile
+include examples/issues/requirements.txt
+include examples/issues/app.py
+include examples/issues/build.py
+include examples/issues/.env
+include examples/issues/node_modules/left-pad.js
+include examples/issues/__pycache__/app.cpython-312.pyc
+include examples/broken/Dockerfile
+recursive-include tests *.py
+recursive-include scripts *.py
+recursive-include tools *.py

@@ -1,0 +1,40 @@
+# byte-compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+*.whl
+
+# environments
+.venv/
+venv/
+env/
+
+# tooling caches
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# local secrets and build output
+.env
+.env.*
+*.log
+
+# deterministic example fixtures are checked in on purpose, including the
+# deliberately unignored .env and __pycache__ fixtures of the issues example
+!examples/issues/.env
+!examples/issues/__pycache__/
+!examples/issues/__pycache__/*.pyc

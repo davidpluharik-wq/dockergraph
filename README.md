@@ -1,5 +1,7 @@
 # dockergraph
 
+[![CI](https://github.com/davidpluharik-wq/dockergraph/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/davidpluharik-wq/dockergraph/actions/workflows/ci.yml)
+
 Offline Dockerfile stage-graph analyzer and linter. `dockergraph` parses a
 documented subset of Dockerfile syntax into build stages, resolves which
 stages depend on which, flags unused stages, cache-busting instruction order,
